@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}404 - Page Not Found{% endblock %}
+{% block page_title %}Page Not Found{% endblock %}
+
+{% block content %}
+<div class="error-page-container animate-fade-in">
+    <div class="error-page-card">
+        <div class="error-status-code">404</div>
+        <h2 class="error-title">Page or Record Not Found</h2>
+        <p class="error-desc">The requested resource could not be found or you do not have permission to view it.</p>
+        <div class="error-actions">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Return to Dashboard</a>
+            <a href="{{ url_for('documents') }}" class="btn btn-outline">My Documents</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block guest_content %}
+<div class="guest-error-wrapper animate-fade-in">
+    <div class="error-page-card">
+        <div class="error-status-code">404</div>
+        <h2 class="error-title">Page Not Found</h2>
+        <p class="error-desc">The requested URL was not found on this server.</p>
+        <div class="error-actions">
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Go to Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

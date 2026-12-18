@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block title %}All Documents - Personal Document Expiry Reminder System{% endblock %}
+{% block page_title %}Document Repository{% endblock %}
+
+{% block content %}
+<div class="documents-container">
+
+    <!-- Page Header & Action Bar -->
+    <div class="page-action-header">
+        <div class="header-text-group">
+            <h2 class="section-title">My Personal Documents</h2>
+            <p class="section-subtitle">Manage, search, and monitor expiry dates for all your records</p>
+        </div>
+        <div class="header-action-group">
+            <a href="{{ url_for('add_document') }}" class="btn btn-primary" id="addDocPageBtn">
+                <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Add Document</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Search, Filter & Sort Controls (Module 6) -->
+    <div class="filter-card">
+        <form method="GET" action="{{ url_for('documents') }}" class="filter-form" id="filterForm">
+            <div class="filter-grid">
+                
+                <!-- Search Box -->
+                <div class="filter-control search-control">
+                    <label for="searchInput" class="filter-label">Search Document</label>
+                    <div class="input-with-icon">
+                        <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            name="search" 
+                            class="form-control" 
+                            placeholder="Search by name or number..." 
+                            value="{{ search_query }}"
+                            autocomplete="off"
+                        >
+                    </div>
+                </div>
+
+                <!-- Category Filter -->
+                <div class="filter-control">
+                    <label for="typeFilter" class="filter-label">Category</label>
+                    <select id="typeFilter" name="type" class="form-control form-select">
+                        <option value="">All Categories</option>
+                        {% for cat in document_categories %}
+                            <option value="{{ cat }}" {% if filter_type == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Status Filter -->
+                <div class="filter-control">
+                    <label for="statusFilter" class="filter-label">Status</label>
+                    <select id="statusFilter" name="status" class="form-control form-select">
+                        <option value="">All Statuses</option>
+                        <option value="Valid" {% if filter_status == 'Valid' %}selected{% endif %}>Valid (> 30 Days)</option>
+                        <option value="Expiring Soon" {% if filter_status == 'Expiring Soon' %}selected{% endif %}>Expiring Soon (&le; 30 Days)</option>
+                        <option value="Expired" {% if filter_status == 'Expired' %}selected{% endif %}>Expired</option>
+                    </select>
+                </div>
+
+                <!-- Sort Order -->
+                <div class="filter-control">
+                    <label for="sortFilter" class="filter-label">Sort By</label>
+                    <select id="sortFilter" name="sort" class="form-control form-select">
+                        <option value="expiry_asc" {% if sort_by == 'expiry_asc' %}selected{% endif %}>Nearest Expiry First</option>
+                        <option value="expiry_desc" {% if sort_by == 'expiry_desc' %}selected{% endif %}>Latest Expiry First</option>
+                        <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>Document Name (A-Z)</option>
+                        <option value="name_desc" {% if sort_by == 'name_desc' %}selected{% endif %}>Document Name (Z-A)</option>
+                        <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Recently Added</option>
+                    </select>
+                </div>
+
+                <!-- Filter Actions -->
+                <div class="filter-actions-group">
+                    <button type="submit" class="btn btn-secondary btn-apply" id="applyFiltersBtn">
+                        <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                        </svg>
+                        <span>Filter</span>
+                    </button>
+                    {% if search_query or filter_type or filter_status or (sort_by and sort_by != 'expiry_asc') %}
+                    <a href="{{ url_for('documents') }}" class="btn btn-outline btn-clear" id="clearFiltersBtn">
+                        Clear All
+                    </a>
+                    {% endif %}
+                </div>
+
+            </div>
+        </form>
+
+        <!-- View Mode Toggle (Table / Cards) -->
+        <div class="view-mode-bar">
+            <span class="results-count-text">
+                Showing <strong>{{ documents|length }}</strong> of {{ total_user_docs }} document(s)
+            </span>
+            <div class="view-toggle-buttons">
+                <button type="button" class="btn-view-toggle active" id="viewModeTableBtn" title="Table View">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                    <span>Table</span>
+                </button>
+                <button type="button" class="btn-view-toggle" id="viewModeCardsBtn" title="Cards View">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>Cards</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Documents Data Display -->
+    {% if documents %}
+        <!-- 1. Table View -->
+        <div class="section-card table-view-wrapper" id="tableViewContainer">
+            <div class="table-responsive">
+                <table class="data-table documents-table" id="documentsTable">
+                    <thead>
+                        <tr>
+                            <th>Document Name</th>
+                            <th>Category</th>
+                            <th>Document No.</th>
+                            <th>Issue Date</th>
+                            <th>Expiry Date</th>
+                            <th>Remaining Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="documentsTableBody">
+                        {% for doc in documents %}
+                        <tr class="doc-row" data-name="{{ doc.document_name|lower }}" data-type="{{ doc.document_type }}" data-status="{{ doc.status }}">
+                            <td>
+                                <div class="doc-title-cell">
+                                    <span class="doc-name font-semibold">{{ doc.document_name }}</span>
+                                    {% if doc.notes %}
+                                    <span class="doc-notes-preview" title="{{ doc.notes }}">
+                                        &bull; {{ doc.notes|truncate(35) }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td><span class="category-chip">{{ doc.document_type }}</span></td>
+                            <td>{{ doc.document_number or '-' }}</td>
+                            <td>{{ doc.issue_date or '-' }}</td>
+                            <td class="font-semibold">{{ doc.expiry_date }}</td>
+                            <td>
+                                <span class="days-remaining-cell font-medium">{{ doc.expiry_message }}</span>
+                            </td>
+                            <td>
+                                <span class="badge {{ doc.badge_class }}">{{ doc.status }}</span>
+                            </td>
+                            <td>
+                                <div class="table-actions">
+                                    <a href="{{ url_for('edit_document', doc_id=doc.id) }}" class="btn btn-xs btn-outline" title="Edit document">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-xs-icon">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                        </svg>
+                                        <span>Edit</span>
+                                    </a>
+                                    <button 
+                                        type="button" 
+                                        class="btn btn-xs btn-outline-danger btn-delete-doc" 
+                                        data-doc-id="{{ doc.id }}" 
+                                        data-doc-name="{{ doc.document_name }}"
+                                        title="Delete document"
+                                    >
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-xs-icon">
+                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                        </svg>
+                                        <span>Delete</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2. Cards Grid View (Hidden by default, toggleable) -->
+        <div class="cards-grid-wrapper" id="cardsViewContainer" style="display: none;">
+            <div class="cards-grid">
+                {% for doc in documents %}
+                <div class="doc-card-item card-status-{{ doc.status|lower|replace(' ', '-') }}">
+                    <div class="doc-card-top">
+                        <span class="category-chip">{{ doc.document_type }}</span>
+                        <span class="badge {{ doc.badge_class }}">{{ doc.status }}</span>
+                    </div>
+                    <h3 class="doc-card-title">{{ doc.document_name }}</h3>
+                    {% if doc.document_number %}
+                    <p class="doc-card-number">No: <strong>{{ doc.document_number }}</strong></p>
+                    {% endif %}
+                    
+                    <div class="doc-card-dates">
+                        <div class="date-row">
+                            <span class="date-label">Issue Date:</span>
+                            <span class="date-val">{{ doc.issue_date or 'N/A' }}</span>
+                        </div>
+                        <div class="date-row">
+                            <span class="date-label">Expiry Date:</span>
+                            <span class="date-val font-semibold">{{ doc.expiry_date }}</span>
+                        </div>
+                    </div>
+
+                    <div class="doc-card-countdown">
+                        <span class="countdown-badge">{{ doc.expiry_message }}</span>
+                    </div>
+
+                    {% if doc.notes %}
+                    <p class="doc-card-notes">{{ doc.notes }}</p>
+                    {% endif %}
+
+                    <div class="doc-card-footer">
+                        <a href="{{ url_for('edit_document', doc_id=doc.id) }}" class="btn btn-sm btn-outline">Edit</a>
+                        <button 
+                            type="button" 
+                            class="btn btn-sm btn-outline-danger btn-delete-doc" 
+                            data-doc-id="{{ doc.id }}" 
+                            data-doc-name="{{ doc.document_name }}"
+                        >
+                            Delete
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    {% else %}
+        <!-- Helpful Empty State (Module 6) -->
+        <div class="section-card empty-state-card animate-fade-in">
+            <div class="empty-state-graphic">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </div>
+            <h3 class="empty-title">No Matching Documents Found</h3>
+            <p class="empty-subtitle">
+                {% if search_query or filter_type or filter_status %}
+                    No records match your selected search or filter criteria. Try clearing filters or revising your query.
+                {% else %}
+                    You have not registered any documents yet. Start organizing your personal documents today!
+                {% endif %}
+            </p>
+            <div class="empty-state-actions">
+                {% if search_query or filter_type or filter_status %}
+                    <a href="{{ url_for('documents') }}" class="btn btn-secondary">Clear Filters</a>
+                {% endif %}
+                <a href="{{ url_for('add_document') }}" class="btn btn-primary">Add New Document</a>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

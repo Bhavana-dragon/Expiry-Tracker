@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Add New Document - Personal Document Expiry Reminder System{% endblock %}
+{% block page_title %}Register New Document{% endblock %}
+
+{% block content %}
+<div class="form-container-narrow animate-fade-in">
+    <div class="card form-card">
+        <div class="form-card-header">
+            <h2 class="form-card-title">Add New Document</h2>
+            <p class="form-card-desc">Enter the details and expiry date for your document. Automatic reminders will be scheduled.</p>
+        </div>
+
+        <form action="{{ url_for('add_document') }}" method="POST" class="doc-form" id="documentForm" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <!-- Document Name -->
+            <div class="form-group">
+                <label for="document_name" class="form-label">
+                    Document Name <span class="required-asterisk">*</span>
+                </label>
+                <input 
+                    type="text" 
+                    id="document_name" 
+                    name="document_name" 
+                    class="form-control" 
+                    placeholder="e.g. International Passport, Car Insurance Policy" 
+                    value="{{ form_data.get('document_name', '') }}"
+                    required 
+                    autofocus
+                >
+                <small class="form-hint">A recognizable title for this document.</small>
+            </div>
+
+            <!-- Document Type / Category -->
+            <div class="form-group">
+                <label for="document_type" class="form-label">
+                    Document Category <span class="required-asterisk">*</span>
+                </label>
+                <select id="document_type" name="document_type" class="form-control form-select" required>
+                    <option value="" disabled {% if not form_data.get('document_type') %}selected{% endif %}>Select category...</option>
+                    {% for cat in document_categories %}
+                        <option value="{{ cat }}" {% if form_data.get('document_type') == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Document Number (Optional) -->
+            <div class="form-group">
+                <label for="document_number" class="form-label">
+                    Document Number / Identifier <span class="optional-badge">(Optional)</span>
+                </label>
+                <input 
+                    type="text" 
+                    id="document_number" 
+                    name="document_number" 
+                    class="form-control" 
+                    placeholder="e.g. Z1234567, POL-987654" 
+                    value="{{ form_data.get('document_number', '') }}"
+                >
+            </div>
+
+            <!-- Two-column Date Grid -->
+            <div class="form-row-2">
+                <!-- Issue Date (Optional) -->
+                <div class="form-group">
+                    <label for="issue_date" class="form-label">
+                        Issue Date <span class="optional-badge">(Optional)</span>
+                    </label>
+                    <input 
+                        type="date" 
+                        id="issue_date" 
+                        name="issue_date" 
+                        class="form-control" 
+                        value="{{ form_data.get('issue_date', '') }}"
+                    >
+                    <small class="form-hint">Date when document was issued.</small>
+                </div>
+
+                <!-- Expiry Date (Required) -->
+                <div class="form-group">
+                    <label for="expiry_date" class="form-label">
+                        Expiry Date <span class="required-asterisk">*</span>
+                    </label>
+                    <input 
+                        type="date" 
+                        id="expiry_date" 
+                        name="expiry_date" 
+                        class="form-control" 
+                        value="{{ form_data.get('expiry_date', '') }}"
+                        required
+                    >
+                    <small class="form-hint">Must be on or after issue date.</small>
+                </div>
+            </div>
+
+            <!-- Date validation warning banner (client-side JS feedback) -->
+            <div class="form-alert-inline" id="dateValidationFeedback" style="display: none;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline-alert-icon">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span id="dateValidationMessage"></span>
+            </div>
+
+            <!-- Notes (Optional) -->
+            <div class="form-group">
+                <label for="notes" class="form-label">
+                    Notes & Reminder Details <span class="optional-badge">(Optional)</span>
+                </label>
+                <textarea 
+                    id="notes" 
+                    name="notes" 
+                    rows="3" 
+                    class="form-control" 
+                    placeholder="e.g. Renewal requires original birth certificate and online payment receipt."
+                >{{ form_data.get('notes', '') }}</textarea>
+            </div>
+
+            <!-- Form Buttons -->
+            <div class="form-actions">
+                <a href="{{ url_for('documents') }}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary" id="saveDocumentBtn">
+                    <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>Save & Schedule Reminders</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

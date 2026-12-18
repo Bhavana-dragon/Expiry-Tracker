@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}403 - Forbidden{% endblock %}
+{% block page_title %}Access Denied{% endblock %}
+
+{% block content %}
+<div class="error-page-container animate-fade-in">
+    <div class="error-page-card">
+        <div class="error-status-code text-warning">403</div>
+        <h2 class="error-title">Access Denied</h2>
+        <p class="error-desc">You do not have permission to access or modify this document.</p>
+        <div class="error-actions">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Return to Dashboard</a>
+            <a href="{{ url_for('documents') }}" class="btn btn-outline">My Documents</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block guest_content %}
+<div class="guest-error-wrapper animate-fade-in">
+    <div class="error-page-card">
+        <div class="error-status-code text-warning">403</div>
+        <h2 class="error-title">Access Denied</h2>
+        <p class="error-desc">Please log in to an authorized account to view this page.</p>
+        <div class="error-actions">
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Go to Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

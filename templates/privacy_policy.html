@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy - Personal Document Expiry Reminder System{% endblock %}
+{% block page_title %}Privacy Policy{% endblock %}
+
+{% block content %}
+<div class="form-container-narrow animate-fade-in">
+    <div class="card form-card">
+        <div class="form-card-header">
+            <h2 class="form-card-title">Privacy Policy</h2>
+            <p class="form-card-desc">Last updated: October 2026 &bull; Compliant with Google Play Store Developer Policies</p>
+        </div>
+
+        <div class="privacy-content" style="line-height: 1.8; color: var(--text-secondary); display: flex; flex-direction: column; gap: 1.25rem;">
+            <section>
+                <h3 style="color: var(--color-navy-darker); margin-bottom: 0.5rem;">1. Information We Collect</h3>
+                <p><strong>Personal Document Expiry Reminder System (DocExpiryHub)</strong> collects only the minimum information required to provide document tracking and timely reminder services:</p>
+                <ul style="padding-left: 1.5rem; margin-top: 0.5rem;">
+                    <li><strong>Account Information:</strong> Your name and email address when you register.</li>
+                    <li><strong>Document Metadata:</strong> Document title, category, document number (optional), issue date (optional), expiry date, and personal notes. <em>We do not store or scan actual document images.</em></li>
+                </ul>
+            </section>
+
+            <section>
+                <h3 style="color: var(--color-navy-darker); margin-bottom: 0.5rem;">2. How We Protect Your Data</h3>
+                <p>We implement industry-standard security safeguards:</p>
+                <ul style="padding-left: 1.5rem; margin-top: 0.5rem;">
+                    <li>All network communication is transmitted securely over encrypted HTTPS.</li>
+                    <li>Passwords are never stored in plain text; they are cryptographically salted and hashed using Werkzeug PBKDF2/scrypt.</li>
+                    <li>Strict database isolation guarantees that no user can access or view another user's documents.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h3 style="color: var(--color-navy-darker); margin-bottom: 0.5rem;">3. Data Sharing & Third Parties</h3>
+                <p>We do not sell, rent, trade, or share your personal data or document details with any third parties or advertisers.</p>
+            </section>
+
+            <section>
+                <h3 style="color: var(--color-navy-darker); margin-bottom: 0.5rem;">4. Account & Data Deletion (Google Play Compliance)</h3>
+                <p>You have the full right to delete your account and all associated documents and reminder records at any time. When you request account deletion, all your records are permanently purged from our database immediately via cascading deletion.</p>
+                <div style="margin-top: 0.75rem;">
+                    <a href="{{ url_for('delete_account_page') }}" class="btn btn-outline-danger btn-sm">Request Account & Data Deletion</a>
+                </div>
+            </section>
+
+            <section>
+                <h3 style="color: var(--color-navy-darker); margin-bottom: 0.5rem;">5. Contact Us</h3>
+                <p>If you have any questions or privacy concerns regarding this application, please contact the development team at <code>privacy@docexpiryhub.local</code>.</p>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block guest_content %}
+<div class="guest-error-wrapper animate-fade-in" style="max-width: 680px;">
+    <div class="auth-card" style="text-align: left;">
+        <h2 class="auth-card-title">Privacy Policy</h2>
+        <p class="auth-card-desc">Last updated: October 2026</p>
+        <hr style="margin: 1rem 0; border: none; border-top: 1px solid var(--border-color);">
+        <p style="font-size: 0.95rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 1rem;">
+            <strong>DocExpiryHub</strong> collects account details (name and email) and document metadata (names and expiration dates) solely for tracking deadlines and generating reminders. We never sell user data or store scanned images.
+        </p>
+        <p style="font-size: 0.95rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 1.5rem;">
+            Users may request full account and data deletion at any time in compliance with Google Play Store policies.
+        </p>
+        <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">Back to Login</a>
+    </div>
+</div>
+{% endblock %}

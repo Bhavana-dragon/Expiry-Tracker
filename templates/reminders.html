@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Reminders & Alerts - Personal Document Expiry Reminder System{% endblock %}
+{% block page_title %}In-Application Reminders{% endblock %}
+
+{% block content %}
+<div class="reminders-container">
+
+    <!-- Page Header -->
+    <div class="page-action-header">
+        <div class="header-text-group">
+            <h2 class="section-title">Expiry Reminders & Notifications</h2>
+            <p class="section-subtitle">Real-time alerts triggered at 30 days, 7 days, 1 day, and on expiry day</p>
+        </div>
+        <div class="header-action-group">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                <span>&larr; Back to Dashboard</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Active Reminders Section -->
+    <div class="section-card mb-4 animate-fade-in">
+        <div class="section-card-header">
+            <div class="section-title-wrap">
+                <svg class="section-icon text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <h3 class="section-title">Active Upcoming Alerts ({{ unread_reminders|length }})</h3>
+            </div>
+            <span class="header-badge-count">{{ unread_reminders|length }} active</span>
+        </div>
+
+        <div class="reminders-view-list">
+            {% if unread_reminders %}
+                {% for r in unread_reminders %}
+                <div class="reminder-full-card card-reminder-{{ r.reminder_type }}">
+                    <div class="reminder-full-header">
+                        <div class="reminder-type-tag">
+                            <span class="badge {{ r.badge_class }}">{{ r.severity_label }}</span>
+                            <span class="category-chip">{{ r.document_type }}</span>
+                        </div>
+                        <div class="reminder-meta-date">
+                            <span>Triggered: {{ r.reminder_date }}</span>
+                        </div>
+                    </div>
+
+                    <div class="reminder-full-body">
+                        <h4 class="reminder-doc-headline">
+                            <a href="{{ url_for('edit_document', doc_id=r.document_id) }}">{{ r.document_name }}</a>
+                            {% if r.document_number %}
+                                <span class="doc-num-tag">#{{ r.document_number }}</span>
+                            {% endif %}
+                        </h4>
+                        <p class="reminder-alert-message">{{ r.message }}</p>
+                        
+                        <div class="reminder-metrics-bar">
+                            <div class="metric-pill">
+                                <span class="metric-lbl">Expiry Date:</span>
+                                <span class="metric-val font-semibold">{{ r.expiry_date }}</span>
+                            </div>
+                            <div class="metric-pill">
+                                <span class="metric-lbl">Time Remaining:</span>
+                                <span class="metric-val text-warning font-semibold">
+                                    {% if r.days_remaining == 0 %}
+                                        Expires Today!
+                                    {% elif r.days_remaining == 1 %}
+                                        1 Day Left
+                                    {% else %}
+                                        {{ r.days_remaining }} Days Left
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="reminder-full-footer">
+                        <a href="{{ url_for('edit_document', doc_id=r.document_id) }}" class="btn btn-sm btn-outline">
+                            Update Expiry Date
+                        </a>
+                        <div class="footer-btn-actions">
+                            <form action="{{ url_for('dismiss_reminder_route', reminder_id=r.id) }}" method="POST">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-secondary" title="Mark as dismissed">
+                                    Dismiss Alert
+                                </button>
+                            </form>
+                            <form action="{{ url_for('delete_reminder_route', reminder_id=r.id) }}" method="POST">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove reminder">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state-compact">
+                    <svg class="empty-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    <p class="empty-title">No Active Alerts</p>
+                    <p class="empty-subtitle">None of your documents are within the 30-day, 7-day, 1-day, or today alert windows.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Dismissed / Historical Reminders Section (if any) -->
+    {% if read_reminders %}
+    <div class="section-card animate-fade-in">
+        <div class="section-card-header">
+            <div class="section-title-wrap">
+                <svg class="section-icon text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 14 14"></polyline>
+                </svg>
+                <h3 class="section-title">Dismissed / Historical Reminders ({{ read_reminders|length }})</h3>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Document</th>
+                        <th>Alert Interval</th>
+                        <th>Message</th>
+                        <th>Expiry Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in read_reminders %}
+                    <tr class="text-muted">
+                        <td><strong>{{ r.document_name }}</strong></td>
+                        <td><span class="badge badge-secondary">{{ r.severity_label }}</span></td>
+                        <td>{{ r.message }}</td>
+                        <td>{{ r.expiry_date }}</td>
+                        <td>
+                            <form action="{{ url_for('delete_reminder_route', reminder_id=r.id) }}" method="POST" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-xs btn-outline-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

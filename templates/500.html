@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}500 - Internal Server Error{% endblock %}
+{% block page_title %}Internal Server Error{% endblock %}
+
+{% block content %}
+<div class="error-page-container animate-fade-in">
+    <div class="error-page-card">
+        <div class="error-status-code text-danger">500</div>
+        <h2 class="error-title">Unexpected Server Error</h2>
+        <p class="error-desc">We encountered an issue processing your request. Please try again or return to the dashboard.</p>
+        <div class="error-actions">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Return to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block guest_content %}
+<div class="guest-error-wrapper animate-fade-in">
+    <div class="error-page-card">
+        <div class="error-status-code text-danger">500</div>
+        <h2 class="error-title">Unexpected Error</h2>
+        <p class="error-desc">An error occurred while handling this page. Please try again later.</p>
+        <div class="error-actions">
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Go to Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

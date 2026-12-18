@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Personal Document Expiry Reminder System{% endblock %}
+{% block page_title %}Overview Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+
+    <!-- Personalized Welcome Banner -->
+    <div class="welcome-banner animate-fade-in">
+        <div class="welcome-text">
+            <h2>Welcome back, <span class="highlight-name">{{ current_user_name }}</span>! 👋</h2>
+            <p>Here is an automated overview of your personal documents and upcoming expiry dates.</p>
+        </div>
+        <div class="welcome-actions">
+            <a href="{{ url_for('add_document') }}" class="btn btn-primary" id="dashAddDocBtn">
+                <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Add New Document</span>
+            </a>
+            <a href="{{ url_for('documents') }}" class="btn btn-outline" id="dashViewAllBtn">
+                <span>View All Documents</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Metric Cards (Module 5) -->
+    <div class="stats-grid">
+        <!-- Total Documents Card -->
+        <a href="{{ url_for('documents') }}" class="stat-card stat-total animate-scale-up" id="statCardTotal">
+            <div class="stat-header">
+                <span class="stat-title">Total Documents</span>
+                <div class="stat-icon-wrapper icon-blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-value" id="statTotalVal">{{ total_count }}</div>
+            <div class="stat-footer">
+                <span class="stat-link-text">Managed records &rarr;</span>
+            </div>
+        </a>
+
+        <!-- Valid Documents Card -->
+        <a href="{{ url_for('documents', status='Valid') }}" class="stat-card stat-valid animate-scale-up" id="statCardValid">
+            <div class="stat-header">
+                <span class="stat-title">Valid (> 30 Days)</span>
+                <div class="stat-icon-wrapper icon-green">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-value" id="statValidVal">{{ valid_count }}</div>
+            <div class="stat-footer">
+                <span class="stat-link-text text-success">Healthy & Safe &rarr;</span>
+            </div>
+        </a>
+
+        <!-- Expiring Soon Documents Card -->
+        <a href="{{ url_for('documents', status='Expiring Soon') }}" class="stat-card stat-expiring animate-scale-up" id="statCardExpiring">
+            <div class="stat-header">
+                <span class="stat-title">Expiring Soon (&le; 30 Days)</span>
+                <div class="stat-icon-wrapper icon-amber">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-value" id="statExpiringVal">{{ expiring_count }}</div>
+            <div class="stat-footer">
+                <span class="stat-link-text text-warning">Requires renewal &rarr;</span>
+            </div>
+        </a>
+
+        <!-- Expired Documents Card -->
+        <a href="{{ url_for('documents', status='Expired') }}" class="stat-card stat-expired animate-scale-up" id="statCardExpired">
+            <div class="stat-header">
+                <span class="stat-title">Expired Documents</span>
+                <div class="stat-icon-wrapper icon-red">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-value" id="statExpiredVal">{{ expired_count }}</div>
+            <div class="stat-footer">
+                <span class="stat-link-text text-danger">Immediate attention &rarr;</span>
+            </div>
+        </a>
+    </div>
+
+    <!-- HIGH PRIORITY SECTION: Documents Expiring Today -->
+    {% if expires_today_documents %}
+    <div class="alert-box alert-box-danger animate-fade-in" id="expiresTodayAlertBox">
+        <div class="alert-box-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+        </div>
+        <div class="alert-box-content">
+            <h4 class="alert-box-title">Critical Alert: {{ expires_today_documents|length }} Document(s) Expire Today!</h4>
+            <div class="alert-documents-list">
+                {% for doc in expires_today_documents %}
+                <div class="alert-doc-item">
+                    <strong>{{ doc.document_name }}</strong> ({{ doc.document_type }}) &bull; 
+                    <span class="badge badge-danger">Expires Today</span>
+                    <a href="{{ url_for('edit_document', doc_id=doc.id) }}" class="btn-text-action">Update Expiry &rarr;</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- OVERDUE SECTION (Requirement Module 4) -->
+    {% if overdue_documents %}
+    <div class="section-card overdue-section animate-fade-in" id="overdueSection">
+        <div class="section-card-header overdue-header">
+            <div class="section-title-wrap">
+                <div class="badge badge-expired-strong">Overdue</div>
+                <h3 class="section-title">Expired Documents Requiring Immediate Renewal</h3>
+            </div>
+            <a href="{{ url_for('documents', status='Expired') }}" class="btn btn-sm btn-outline-danger">
+                View All Overdue ({{ overdue_documents|length }})
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Document</th>
+                        <th>Category</th>
+                        <th>Document No.</th>
+                        <th>Expired Date</th>
+                        <th>Overdue Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in overdue_documents[:5] %}
+                    <tr>
+                        <td>
+                            <div class="doc-primary-info">
+                                <span class="doc-name font-semibold">{{ doc.document_name }}</span>
+                            </div>
+                        </td>
+                        <td><span class="category-chip">{{ doc.document_type }}</span></td>
+                        <td>{{ doc.document_number or '-' }}</td>
+                        <td class="text-danger font-medium">{{ doc.expiry_date }}</td>
+                        <td>
+                            <span class="badge badge-expired">{{ doc.expiry_message }}</span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('edit_document', doc_id=doc.id) }}" class="btn btn-xs btn-outline">
+                                Renew / Edit
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 2-Column Section: Active Reminders & Recent Documents -->
+    <div class="dashboard-split-grid">
+
+        <!-- Column 1: Active In-App Reminders (Module 4) -->
+        <div class="section-card" id="remindersCard">
+            <div class="section-card-header">
+                <div class="section-title-wrap">
+                    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <h3 class="section-title">Upcoming Expiry Reminders</h3>
+                </div>
+                <a href="{{ url_for('reminders') }}" class="view-all-link">
+                    All Reminders ({{ reminders|length }}) &rarr;
+                </a>
+            </div>
+
+            <div class="reminders-list">
+                {% if reminders %}
+                    {% for r in reminders[:5] %}
+                    <div class="reminder-item-card reminder-severity-{{ r.reminder_type }}">
+                        <div class="reminder-left">
+                            <span class="badge {{ r.badge_class }}">{{ r.severity_label }}</span>
+                            <div class="reminder-content-text">
+                                <span class="reminder-doc-name">{{ r.document_name }}</span>
+                                <p class="reminder-msg">{{ r.message }}</p>
+                                <div class="reminder-date-meta">
+                                    <span>Expiry Date: <strong>{{ r.expiry_date }}</strong></span>
+                                    <span>&bull;</span>
+                                    <span>{{ r.days_remaining }} day(s) remaining</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="reminder-actions">
+                            <form action="{{ url_for('dismiss_reminder_route', reminder_id=r.id) }}" method="POST">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn-icon btn-dismiss" title="Dismiss Reminder" aria-label="Dismiss reminder">
+                                    &times;
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state-compact">
+                        <svg class="empty-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        <p class="empty-title">All Caught Up!</p>
+                        <p class="empty-subtitle">You have no upcoming reminders due at this time.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Column 2: Recently Added Documents -->
+        <div class="section-card" id="recentDocsCard">
+            <div class="section-card-header">
+                <div class="section-title-wrap">
+                    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 14 14"></polyline>
+                    </svg>
+                    <h3 class="section-title">Recently Added Documents</h3>
+                </div>
+                <a href="{{ url_for('documents') }}" class="view-all-link">
+                    View All &rarr;
+                </a>
+            </div>
+
+            <div class="recent-docs-list">
+                {% if recent_documents %}
+                    {% for doc in recent_documents %}
+                    <div class="recent-doc-item">
+                        <div class="recent-doc-info">
+                            <span class="doc-name">{{ doc.document_name }}</span>
+                            <span class="category-chip">{{ doc.document_type }}</span>
+                            <span class="recent-doc-expiry">Expires: {{ doc.expiry_date }}</span>
+                        </div>
+                        <div class="recent-doc-status">
+                            <span class="badge {{ doc.badge_class }}">{{ doc.status }}</span>
+                            <span class="days-remaining-sub">{{ doc.expiry_message }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state-compact">
+                        <svg class="empty-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                        <p class="empty-title">No Documents Yet</p>
+                        <p class="empty-subtitle">Get started by adding your passport, licence, or insurance.</p>
+                        <a href="{{ url_for('add_document') }}" class="btn btn-sm btn-primary mt-2">Add Your First Document</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
